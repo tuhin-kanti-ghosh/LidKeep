@@ -1,9 +1,25 @@
 <div align="center">
-  <img src="assets/icon.png" width="64" alt="LidKeep logo">
+  <img src="assets/laptop.png" width="820" alt="A sleek laptop glowing in the dark">
   <h1>LidKeep</h1>
   <p><strong>Keep your laptop awake while a local job runs.</strong></p>
-  <p>Linux · Windows · macOS &nbsp; | &nbsp; Python 3.10+ &nbsp; | &nbsp; No pip packages required for terminal use</p>
+  <p>
+    <a href="https://github.com/tuhin-kanti-ghosh/LidKeep/actions/workflows/test.yml"><img src="https://github.com/tuhin-kanti-ghosh/LidKeep/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+    <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-2f81f7" alt="Linux, macOS, Windows">
+    <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+    <img src="https://img.shields.io/badge/dependencies-none-49efbb" alt="No dependencies">
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/tuhin-kanti-ghosh/LidKeep" alt="MIT License"></a>
+  </p>
 </div>
+
+Long-running local work — training runs, renders, builds, downloads — pauses when the laptop decides to sleep. LidKeep holds the operating system's own sleep request while your job runs and releases it as soon as the job exits or you press **Stop**.
+
+| Platform | Mechanism | What it protects against |
+| --- | --- | --- |
+| Linux | `systemd-inhibit` | Sleep and lid-switch events |
+| Windows | `SetThreadExecutionState` | Idle sleep — set the plugged-in lid action to **Do nothing** |
+| macOS | `caffeinate -i` | Idle sleep — closed-display use needs the setup below |
+
+It is a single Python file, uses no pip packages for terminal use, and ships two modes: a small desktop window with a **Keep awake** toggle, or a headless wrapper around any command.
 
 ## Start in under a minute
 
@@ -17,8 +33,8 @@ Open a terminal in this folder. If your AI harness is already running, leave it 
 
 In the desktop window, select **Keep awake** and wait for **Active**. Select **Stop** or close the window to release the request. Keep the launching terminal open. In one-job mode, replace the example command with your actual executable and arguments. The request ends when that foreground process exits, even if it leaves detached workers behind.
 
-> **Before closing the lid**
-> Active means the sleep request started. Lid behavior depends on the operating system and hardware. Follow the platform steps below and run the short test before leaving a long job unattended.
+> [!IMPORTANT]
+> **Before closing the lid.** Active means the sleep request started. Lid behavior depends on the operating system and hardware. Follow the platform steps below and run the short test before leaving a long job unattended.
 
 ## Platform setup
 
@@ -26,7 +42,7 @@ In the desktop window, select **Keep awake** and wait for **Active**. Select **S
 
 Run from a local session with access to systemd-logind. LidKeep uses [systemd-inhibit](https://www.freedesktop.org/software/systemd/man/latest/systemd-inhibit.html) to request both sleep and lid-switch blocks. No system configuration files change. A desktop power manager may handle the lid independently. Check its settings if the laptop still sleeps.
 
-On CachyOS the window can use GTK 4 with Python GObject bindings or Tk. To copy this project into a new folder at `~/Projects/LidKeep`, run the following once from the downloaded directory.
+On Linux the desktop window uses Tk when available and falls back to GTK 4 with Python GObject bindings. To copy this project into a new folder at `~/Projects/LidKeep`, run the following once from the downloaded directory.
 
 ```sh
 sh install.sh
@@ -63,9 +79,16 @@ Windows and macOS desktop mode requires Python with Tk support. Run `python3 -m 
 python3 -u -c "import time; [print(time.ctime()) or time.sleep(1) for _ in range(90)]"
 ```
 
-Never put an awake laptop in a bag. Sleep protection consumes battery and can delay normal suspend. It cannot keep jobs alive through shutdown, logout, power loss, thermal protection or an application crash. Network connectivity can still change when the lid closes.
+## Good to know
+
+- Never put an awake laptop in a bag.
+- Sleep protection consumes battery and can delay normal suspend.
+- LidKeep cannot keep jobs alive through shutdown, logout, power loss, thermal protection or an application crash.
+- Network connectivity can still change when the lid closes.
 
 ## Branding
+
+<img src="assets/icon.png" width="56" alt="LidKeep icon">
 
 Replace [assets/icon.png](assets/icon.png) with your own **64 × 64 transparent PNG** and restart the app. The window and README share this file. [assets/icon.svg](assets/icon.svg) is the editable original. Native dock and taskbar icons can depend on the Python launcher.
 
